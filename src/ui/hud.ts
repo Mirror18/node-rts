@@ -44,6 +44,7 @@ export class HUD {
   // Modals
   private briefingModalEl!: HTMLElement;
   private briefingMissionTitleEl!: HTMLElement;
+  private briefingMissionSubtitleEl!: HTMLElement;
   private briefingMissionDescEl!: HTMLElement;
   private briefingDoctrineContainerEl!: HTMLElement;
   private briefingDeployBtn!: HTMLButtonElement;
@@ -118,6 +119,7 @@ export class HUD {
 
     this.briefingModalEl = document.getElementById('briefing-modal')!;
     this.briefingMissionTitleEl = document.getElementById('briefing-mission-title')!;
+    this.briefingMissionSubtitleEl = document.getElementById('briefing-mission-subtitle')!;
     this.briefingMissionDescEl = document.getElementById('briefing-mission-desc')!;
     this.briefingDoctrineContainerEl = document.getElementById('briefing-doctrine-container')!;
     this.briefingDeployBtn = document.getElementById('briefing-deploy-btn') as HTMLButtonElement;
@@ -457,7 +459,10 @@ export class HUD {
   }
 
   public showBriefingModal() {
-    this.briefingMissionTitleEl.textContent = `${this.engine.currentMission.name} - ${this.engine.currentMission.subtitle}`;
+    this.briefingMissionTitleEl.textContent = this.engine.currentMission.name;
+    if (this.briefingMissionSubtitleEl) {
+      this.briefingMissionSubtitleEl.textContent = this.engine.currentMission.subtitle;
+    }
     this.briefingMissionDescEl.textContent = this.engine.currentMission.description;
     this.briefingModalEl.classList.remove('hidden');
     this.renderBriefingDoctrines();
@@ -599,10 +604,10 @@ export class HUD {
   public updatePauseButton() {
     const isPaused = this.engine.status === 'paused';
     if (isPaused) {
-      this.pauseBtn.innerHTML = '▶ 继续 [Space]';
+      this.pauseBtn.innerHTML = '▶ <span class="btn-text">继续 [Space]</span>';
       this.pauseBtn.classList.add('btn-warning');
     } else {
-      this.pauseBtn.innerHTML = '⏸ 暂停 [Space]';
+      this.pauseBtn.innerHTML = '⏸ <span class="btn-text">暂停 [Space]</span>';
       this.pauseBtn.classList.remove('btn-warning');
     }
   }

@@ -1020,14 +1020,15 @@ export class GameRenderer {
   public static readonly RADAR_W = 150;
   public static readonly RADAR_H = 115;
 
-  public radarVisible: boolean = true;
+  public radarVisible: boolean = typeof window !== 'undefined' ? window.innerWidth > 900 : true;
 
   public static getRadarBounds(canvasWidth: number) {
-    const scale = canvasWidth < 600 ? 0.75 : 1.0;
+    const isMobile = canvasWidth < 900;
+    const scale = isMobile ? 0.75 : 1.0;
     const rw = GameRenderer.RADAR_W * scale;
     const rh = GameRenderer.RADAR_H * scale;
-    const rx = canvasWidth < 600 ? 12 : 18;
-    const ry = canvasWidth < 600 ? 56 : 72;
+    const rx = isMobile ? 10 : 18;
+    const ry = isMobile ? 50 : 72;
     return { rx, ry, rw, rh };
   }
 

@@ -143,31 +143,34 @@
 
       <!-- Pre-Battle Briefing & Deployment Protocol Modal -->
       <div id="briefing-modal" class="modal-overlay hidden">
-        <div class="modal-content" style="max-width: 680px">
-          <div style="font-size: 11px; font-weight: bold; color: var(--accent-cyan); letter-spacing: 1px; margin-bottom: 4px">
-            ◈ STARFLEET COMMAND DEPLOYMENT PROTOCOL // 战前战况简报与战略部署
+        <div class="modal-content briefing-modal-content">
+          <div class="briefing-protocol-tag">
+            ◈ 战区战况简报与战略部署
           </div>
-          <div id="briefing-mission-title" class="modal-header">星际拓荒 (Frontier Orbit)</div>
-          <div class="modal-body" style="margin-bottom: 14px">
-            <div style="background: rgba(0, 229, 255, 0.06); border: 1px solid rgba(0, 229, 255, 0.2); border-radius: 8px; padding: 12px 14px; margin-bottom: 14px">
-              <div style="font-size: 11px; font-weight: bold; color: var(--accent-cyan); margin-bottom: 4px">📡 战区情报与最高战略目标:</div>
-              <div id="briefing-mission-desc" style="font-size: 13px; line-height: 1.5; color: #cfd8dc"></div>
+          <div class="briefing-title-group">
+            <div id="briefing-mission-title" class="modal-header briefing-mission-title">星际拓荒</div>
+            <div id="briefing-mission-subtitle" class="briefing-mission-subtitle">第一关：基础出兵与中立占领</div>
+          </div>
+          <div class="modal-body briefing-modal-body">
+            <div class="briefing-desc-box">
+              <div class="briefing-desc-title">📡 战区情报与战略目标:</div>
+              <div id="briefing-mission-desc"></div>
             </div>
 
-            <div>
-              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px">
-                <span style="font-size: 13px; font-weight: bold; color: var(--text-primary)">⚡ 抉择本局指挥官战术学说:</span>
-                <span style="font-size: 11px; color: #ffd600; font-weight: bold">⚠️ 单局锁定生效</span>
+            <div class="briefing-doctrine-section">
+              <div class="briefing-doctrine-title-row">
+                <span class="briefing-doctrine-title">⚡ 抉择指挥官战术学说:</span>
+                <span class="briefing-doctrine-hint">⚠️ 单局锁定</span>
               </div>
-              <div id="briefing-doctrine-container" class="rule-grid" style="grid-template-columns: repeat(3, 1fr)">
+              <div id="briefing-doctrine-container" class="briefing-doctrine-grid">
                 <!-- Injected via TS -->
               </div>
             </div>
           </div>
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 16px">
-            <button id="briefing-rulebook-btn" class="btn">📖 查阅指挥手册</button>
-            <button id="briefing-deploy-btn" class="btn active" style="padding: 8px 20px; font-size: 14px">
-              🚀 确立部署，启动跃迁！[Enter]
+          <div class="briefing-actions">
+            <button id="briefing-rulebook-btn" class="btn">📖 作战手册</button>
+            <button id="briefing-deploy-btn" class="btn active briefing-deploy-btn">
+              🚀 确立部署，启动跃迁！
             </button>
           </div>
         </div>
