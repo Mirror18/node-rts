@@ -61,6 +61,9 @@ export class HUD {
   private onSelectMissionCallback?: (index: number) => void;
   private onRestartCallback?: () => void;
   private onSkillTriggerCallback?: (skillId: CommanderSkillId) => void;
+  private onToggleRadarCallback?: () => boolean;
+  private radarToggleBtn!: HTMLElement;
+  private mobileMenuModalEl!: HTMLElement;
 
   constructor(engine: GameEngine) {
     this.engine = engine;
@@ -71,11 +74,13 @@ export class HUD {
   public setCallbacks(
     onSelectMission: (index: number) => void,
     onRestart: () => void,
-    onSkillTrigger?: (skillId: CommanderSkillId) => void
+    onSkillTrigger?: (skillId: CommanderSkillId) => void,
+    onToggleRadar?: () => boolean
   ) {
     this.onSelectMissionCallback = onSelectMission;
     this.onRestartCallback = onRestart;
     this.onSkillTriggerCallback = onSkillTrigger;
+    this.onToggleRadarCallback = onToggleRadar;
   }
 
   private bindElements() {
@@ -125,6 +130,8 @@ export class HUD {
     this.endTitleEl = document.getElementById('end-title')!;
     this.endDescEl = document.getElementById('end-desc')!;
     this.endStatsEl = document.getElementById('end-stats')!;
+    this.radarToggleBtn = document.getElementById('radar-toggle-btn')!;
+    this.mobileMenuModalEl = document.getElementById('mobile-menu-modal')!;
   }
 
   private bindEvents() {
@@ -263,6 +270,58 @@ export class HUD {
       e.stopPropagation();
       sound.playButtonClick();
       this.volumePopover.classList.toggle('hidden');
+    });
+
+    // Radar Toggle Button
+    this.radarToggleBtn?.addEventListener('click', () => {
+      sound.playButtonClick();
+      const isVisible = this.onToggleRadarCallback?.() ?? true;
+      if (isVisible) {
+        this.radarToggleBtn.classList.add('active');
+      } else {
+        this.radarToggleBtn.classList.remove('active');
+      }
+    });
+
+    // Mobile Menu Drawer events
+    document.getElementById('mobile-menu-btn')?.addEventListener('click', () => {
+      sound.playButtonClick();
+      this.mobileMenuModalEl?.classList.remove('hidden');
+    });
+
+    document.getElementById('close-mobile-menu-btn')?.addEventListener('click', () => {
+      sound.playButtonClick();
+      this.mobileMenuModalEl?.classList.add('hidden');
+    });
+
+    document.getElementById('mob-mission-btn')?.addEventListener('click', () => {
+      sound.playButtonClick();
+      this.mobileMenuModalEl?.classList.add('hidden');
+      this.openMissionModal();
+    });
+
+    document.getElementById('mob-doctrine-btn')?.addEventListener('click', () => {
+      sound.playButtonClick();
+      this.mobileMenuModalEl?.classList.add('hidden');
+      this.openDoctrineModal();
+    });
+
+    document.getElementById('mob-rulebook-btn')?.addEventListener('click', () => {
+      sound.playButtonClick();
+      this.mobileMenuModalEl?.classList.add('hidden');
+      this.rulebookModalEl.classList.remove('hidden');
+    });
+
+    document.getElementById('mob-volume-btn')?.addEventListener('click', () => {
+      sound.playButtonClick();
+      this.mobileMenuModalEl?.classList.add('hidden');
+      this.volumePopover.classList.toggle('hidden');
+    });
+
+    document.getElementById('mob-restart-btn')?.addEventListener('click', () => {
+      sound.playButtonClick();
+      this.mobileMenuModalEl?.classList.add('hidden');
+      this.onRestartCallback?.();
     });
 
     // Close Volume Popover when clicking outside

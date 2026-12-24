@@ -2,7 +2,7 @@
 <html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
     <title>Stellar Conquest: Orbital RTS | 星核征服</title>
     <link rel="stylesheet" href="./src/style.css" />
   </head>
@@ -31,12 +31,13 @@
 
           <div class="top-actions">
             <div id="game-timer" class="btn" style="cursor: default">00:00</div>
-            <button id="pause-btn" class="btn">⏸ 暂停 [Space]</button>
-            <button id="doctrine-btn" class="btn">⚡ 学说: 曲率闪击</button>
-            <button id="mission-btn" class="btn">🪐 关卡选择</button>
-            <button id="rulebook-btn" class="btn">📖 30秒速通</button>
-            <div class="volume-container">
-              <button id="volume-btn" class="btn">🔊 音量</button>
+            <button id="pause-btn" class="btn">⏸ <span class="btn-text">暂停 [Space]</span></button>
+            <button id="radar-toggle-btn" class="btn active" title="显示/隐藏全息雷达小地图">🗺️ <span class="btn-text">雷达</span></button>
+            <button id="doctrine-btn" class="btn pc-only">⚡ <span class="btn-text">学说: 曲率闪击</span></button>
+            <button id="mission-btn" class="btn pc-only">🪐 <span class="btn-text">关卡选择</span></button>
+            <button id="rulebook-btn" class="btn pc-only">📖 <span class="btn-text">30秒速通</span></button>
+            <div class="volume-container pc-only">
+              <button id="volume-btn" class="btn">🔊 <span class="btn-text">音量</span></button>
               <div id="volume-popover" class="volume-popover hidden">
                 <div class="volume-popover-title">音量与音效调控</div>
                 <div class="volume-item">
@@ -58,7 +59,8 @@
                 </div>
               </div>
             </div>
-            <button id="restart-btn" class="btn">↺ 重新开始</button>
+            <button id="restart-btn" class="btn pc-only">↺ <span class="btn-text">重新开始</span></button>
+            <button id="mobile-menu-btn" class="btn mobile-only">☰ <span class="btn-text">菜单</span></button>
           </div>
         </header>
 
@@ -272,6 +274,23 @@
           <div style="display: flex; justify-content: center; gap: 12px; margin-top: 16px">
             <button id="end-restart-btn" class="btn">↺ 重新挑战</button>
             <button id="end-next-btn" class="btn active">进入下一星区 ➔</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mobile Tactical Menu Drawer Modal -->
+      <div id="mobile-menu-modal" class="modal-overlay hidden">
+        <div class="modal-content mobile-menu-content">
+          <div class="modal-header" style="display: flex; justify-content: space-between; align-items: center">
+            <span>◈ 战区战术总控菜单</span>
+            <button id="close-mobile-menu-btn" class="btn btn-sm">✕ 关闭</button>
+          </div>
+          <div class="modal-body mobile-menu-grid">
+            <button id="mob-mission-btn" class="btn mob-menu-action">🪐 关卡战役目录</button>
+            <button id="mob-doctrine-btn" class="btn mob-menu-action">⚡ 战术学说协定</button>
+            <button id="mob-rulebook-btn" class="btn mob-menu-action">📖 30秒作战手册</button>
+            <button id="mob-volume-btn" class="btn mob-menu-action">🔊 音量与音效调控</button>
+            <button id="mob-restart-btn" class="btn btn-warning mob-menu-action">↺ 重新开始本关</button>
           </div>
         </div>
       </div>

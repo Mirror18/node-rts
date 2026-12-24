@@ -24,6 +24,10 @@ class App {
 
   private isPanning = false;
   private panStart = { x: 0, y: 0 };
+  private touchPanStart: { x: number; y: number } | null = null;
+  private initialPinchDist: number = 0;
+  private initialPinchZoom: number = 1;
+  private isPinching: boolean = false;
   private lastTime = performance.now();
 
   constructor() {
@@ -36,7 +40,11 @@ class App {
     this.hud.setCallbacks(
       (missionIdx) => this.loadMissionByIndex(missionIdx),
       () => this.restartCurrentMission(),
-      (skillId) => this.handleSkillTrigger(skillId)
+      (skillId) => this.handleSkillTrigger(skillId),
+      () => {
+        this.renderer.radarVisible = !this.renderer.radarVisible;
+        return this.renderer.radarVisible;
+      }
     );
 
     this.setupResize();
@@ -133,12 +141,9 @@ class App {
 
       if (e.button === 0) {
         // Check if clicked Mini-Map Radar (Top-Left corner)
-        const rx = 18;
-        const ry = 72;
-        const rw = GameRenderer.RADAR_W;
-        const rh = GameRenderer.RADAR_H;
+        const { rx, ry, rw, rh } = GameRenderer.getRadarBounds(this.canvas.width);
 
-        if (screenX >= rx && screenX <= rx + rw && screenY >= ry && screenY <= ry + rh) {
+        if (this.renderer.radarVisible && screenX >= rx && screenX <= rx + rw && screenY >= ry && screenY <= ry + rh) {
           const nodes = Array.from(this.engine.nodes.values());
           if (nodes.length > 0) {
             let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
@@ -374,23 +379,148 @@ class App {
     });
 
     // Touch Support
+    // Touch Support (Full Mobile Gestures: Pinch-Zoom, Pan & Drag-Dispatch)
     this.canvas.addEventListener(
       'touchstart',
       (e) => {
+        const dpr = window.devicePixelRatio || 1;
+
+        if (e.touches.length === 2) {
+          // Pinch-to-zoom start
+          this.isPinching = true;
+          this.touchPanStart = null;
+          this.dragStartNodeId = null;
+          this.dragWorldPos = null;
+          this.hud.hideActionForecast();
+          const t1 = e.touches[0];
+          const t2 = e.touches[1];
+          this.initialPinchDist = Math.hypot(t1.clientX - t2.clientX, t1.clientY - t2.clientY);
+          this.initialPinchZoom = this.camera.zoom;
+          e.preventDefault();
+          return;
+        }
+
         if (e.touches.length === 1) {
+          this.isPinching = false;
           const t = e.touches[0];
-          const dpr = window.devicePixelRatio || 1;
           const screenX = t.clientX * dpr;
           const screenY = t.clientY * dpr;
           const world = this.camera.screenToWorld(screenX, screenY, this.canvas.width, this.canvas.height);
-          const hitNode = this.findNodeAt(world.x, world.y);
 
-          if (hitNode && hitNode.owner === 'player') {
-            this.engine.selectNode(hitNode.id, false);
-            this.dragStartNodeId = hitNode.id;
-            this.dragWorldPos = { x: world.x, y: world.y };
-            e.preventDefault();
+          // Check if touched Mini-Map Radar
+          const { rx, ry, rw, rh } = GameRenderer.getRadarBounds(this.canvas.width);
+          if (this.renderer.radarVisible && screenX >= rx && screenX <= rx + rw && screenY >= ry && screenY <= ry + rh) {
+            const nodes = Array.from(this.engine.nodes.values());
+            if (nodes.length > 0) {
+              let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+              for (const n of nodes) {
+                if (n.x < minX) minX = n.x;
+                if (n.x > maxX) maxX = n.x;
+                if (n.y < minY) minY = n.y;
+                if (n.y > maxY) maxY = n.y;
+              }
+              const viewW = this.canvas.width / this.camera.zoom;
+              const viewH = this.canvas.height / this.camera.zoom;
+              minX = Math.min(minX, this.camera.x - viewW / 2);
+              maxX = Math.max(maxX, this.camera.x + viewW / 2);
+              minY = Math.min(minY, this.camera.y - viewH / 2);
+              maxY = Math.max(maxY, this.camera.y + viewH / 2);
+              const pad = 120;
+              minX -= pad; maxX += pad;
+              minY -= pad; maxY += pad;
+              const worldW = Math.max(1, maxX - minX);
+              const worldH = Math.max(1, maxY - minY);
+              const normX = Math.max(0, Math.min(1, (screenX - rx - 8) / (rw - 16)));
+              const normY = Math.max(0, Math.min(1, (screenY - ry - 18) / (rh - 24)));
+              this.camera.x = minX + normX * worldW;
+              this.camera.y = minY + normY * worldH;
+              sound.playSelect();
+              e.preventDefault();
+              return;
+            }
           }
+
+          // If commander skill targeting is active, execute on touch!
+          if (this.activeTargetingSkill) {
+            if (this.activeTargetingSkill === 'ion_strike') {
+              this.engine.activateSkill('ion_strike', world.x, world.y);
+              this.activeTargetingSkill = null;
+              e.preventDefault();
+              return;
+            }
+            if (this.activeTargetingSkill === 'overdrive') {
+              const hitNode = this.findNodeAt(world.x, world.y);
+              if (hitNode && hitNode.owner === 'player') {
+                this.engine.activateSkill('overdrive', world.x, world.y, hitNode.id);
+              } else {
+                sound.playError();
+              }
+              this.activeTargetingSkill = null;
+              e.preventDefault();
+              return;
+            }
+          }
+
+          // If in sphere construction mode, tap to build!
+          if (this.engine.buildMode) {
+            const hitNode = this.findNodeAt(world.x, world.y);
+            if (hitNode && hitNode.owner === 'player') {
+              this.engine.selectNode(hitNode.id, false);
+              sound.playSelect();
+              e.preventDefault();
+              return;
+            }
+
+            let sourceId = Array.from(this.engine.selectedNodeIds).find(
+              (id) => this.engine.nodes.get(id)?.owner === 'player'
+            );
+            if (!sourceId) {
+              const playerNodes = Array.from(this.engine.nodes.values()).filter((n) => n.owner === 'player');
+              if (playerNodes.length > 0) {
+                playerNodes.sort((a, b) => b.units - a.units);
+                sourceId = playerNodes[0].id;
+                this.engine.selectNode(sourceId, false);
+              }
+            }
+
+            if (sourceId) {
+              const success = this.engine.requestBuildSphere(
+                sourceId,
+                Math.round(world.x),
+                Math.round(world.y),
+                this.engine.selectedBuildType
+              );
+              if (success) {
+                this.engine.buildMode = false;
+                this.hud.updateBuildUI();
+              }
+            } else {
+              this.engine.addFloater(world.x, world.y, '⚠️ 暂无己方基地可派遣工程队', '#ff5252');
+              sound.playError();
+            }
+            e.preventDefault();
+            return;
+          }
+
+          const hitNode = this.findNodeAt(world.x, world.y);
+          if (hitNode) {
+            if (hitNode.owner === 'player') {
+              this.engine.selectNode(hitNode.id, false);
+              this.dragStartNodeId = hitNode.id;
+              this.dragWorldPos = { x: world.x, y: world.y };
+            } else {
+              if (this.engine.selectedNodeIds.size > 0) {
+                const srcIds = Array.from(this.engine.selectedNodeIds);
+                this.engine.dispatchFleet(srcIds, hitNode.id);
+              } else {
+                this.engine.selectNode(hitNode.id, false);
+              }
+            }
+          } else {
+            // Touched empty space -> Pan Camera
+            this.touchPanStart = { x: t.clientX, y: t.clientY };
+          }
+          e.preventDefault();
         }
       },
       { passive: false }
@@ -399,13 +529,27 @@ class App {
     this.canvas.addEventListener(
       'touchmove',
       (e) => {
+        const dpr = window.devicePixelRatio || 1;
+
+        if (this.isPinching && e.touches.length === 2) {
+          const t1 = e.touches[0];
+          const t2 = e.touches[1];
+          const currentDist = Math.hypot(t1.clientX - t2.clientX, t1.clientY - t2.clientY);
+          if (this.initialPinchDist > 0) {
+            const factor = currentDist / this.initialPinchDist;
+            this.camera.zoom = Math.min(this.camera.maxZoom, Math.max(this.camera.minZoom, this.initialPinchZoom * factor));
+          }
+          e.preventDefault();
+          return;
+        }
+
         if (this.dragStartNodeId && e.touches.length === 1) {
           const t = e.touches[0];
-          const dpr = window.devicePixelRatio || 1;
           const screenX = t.clientX * dpr;
           const screenY = t.clientY * dpr;
           const world = this.camera.screenToWorld(screenX, screenY, this.canvas.width, this.canvas.height);
           this.dragWorldPos = { x: world.x, y: world.y };
+          this.lastMouseWorldPos = { x: world.x, y: world.y };
 
           const hovered = this.findNodeAt(world.x, world.y);
           this.hoveredNodeId = hovered ? hovered.id : null;
@@ -416,6 +560,18 @@ class App {
             this.hud.hideActionForecast();
           }
           e.preventDefault();
+          return;
+        }
+
+        if (this.touchPanStart && e.touches.length === 1) {
+          const t = e.touches[0];
+          const dx = (t.clientX - this.touchPanStart.x) * dpr;
+          const dy = (t.clientY - this.touchPanStart.y) * dpr;
+          this.camera.x -= dx / this.camera.zoom;
+          this.camera.y -= dy / this.camera.zoom;
+          this.touchPanStart = { x: t.clientX, y: t.clientY };
+          e.preventDefault();
+          return;
         }
       },
       { passive: false }
@@ -424,6 +580,14 @@ class App {
     this.canvas.addEventListener(
       'touchend',
       (e) => {
+        if (this.isPinching && e.touches.length < 2) {
+          this.isPinching = false;
+        }
+
+        if (this.touchPanStart && e.touches.length === 0) {
+          this.touchPanStart = null;
+        }
+
         if (this.dragStartNodeId) {
           const t = e.changedTouches[0];
           const dpr = window.devicePixelRatio || 1;

@@ -1020,6 +1020,17 @@ export class GameRenderer {
   public static readonly RADAR_W = 150;
   public static readonly RADAR_H = 115;
 
+  public radarVisible: boolean = true;
+
+  public static getRadarBounds(canvasWidth: number) {
+    const scale = canvasWidth < 600 ? 0.75 : 1.0;
+    const rw = GameRenderer.RADAR_W * scale;
+    const rh = GameRenderer.RADAR_H * scale;
+    const rx = canvasWidth < 600 ? 12 : 18;
+    const ry = canvasWidth < 600 ? 56 : 72;
+    return { rx, ry, rw, rh };
+  }
+
   private renderMiniMapRadar(
     ctx: CanvasRenderingContext2D,
     engine: GameEngine,
@@ -1027,11 +1038,9 @@ export class GameRenderer {
     width: number,
     height: number
   ) {
-    // Relocated to top-left corner below the top bar
-    const rx = 18;
-    const ry = 72;
-    const rw = GameRenderer.RADAR_W;
-    const rh = GameRenderer.RADAR_H;
+    if (!this.radarVisible) return;
+
+    const { rx, ry, rw, rh } = GameRenderer.getRadarBounds(width);
 
     ctx.save();
     // Glassmorphic radar panel

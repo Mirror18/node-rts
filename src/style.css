@@ -579,7 +579,7 @@ canvas#game-canvas {
   box-shadow: 0 0 12px rgba(255, 214, 0, 0.4);
 }
 
-/* Responsive query for smaller screens */
+/* Responsive query for tablets and laptops */
 @media (max-width: 1240px) {
   .power-gauge-container {
     width: 170px;
@@ -600,6 +600,221 @@ canvas#game-canvas {
 @media (max-width: 1040px) {
   .hud-bay-left {
     display: none;
+  }
+}
+
+/* Visibility toggles */
+.mobile-only {
+  display: none !important;
+}
+
+.pc-only {
+  display: flex !important;
+}
+
+/* --- Mobile Specific Styles (Smartphones & Touch Devices) --- */
+@media (max-width: 768px) {
+  .mobile-only {
+    display: flex !important;
+  }
+
+  .pc-only {
+    display: none !important;
+  }
+
+  .hud-layer {
+    padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  }
+
+  /* Compact Top Bar on Mobile */
+  .hud-top-bar {
+    padding: 6px 8px;
+    gap: 6px;
+  }
+
+  .mission-title-group {
+    min-width: 75px;
+    max-width: 110px;
+  }
+
+  .mission-title {
+    font-size: 12px;
+  }
+
+  .mission-subtitle {
+    display: none;
+  }
+
+  .power-gauge-container {
+    width: 80px;
+  }
+
+  .power-gauge-label {
+    display: none;
+  }
+
+  .power-bar {
+    height: 7px;
+  }
+
+  .top-actions {
+    gap: 4px;
+  }
+
+  .top-actions .btn {
+    padding: 4px 6px;
+    font-size: 11px;
+    gap: 3px;
+  }
+
+  /* Stacked Bottom Bar on Mobile */
+  .hud-bottom-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: 8px;
+  }
+
+  .hud-bay-left {
+    display: block;
+    min-width: unset;
+    max-width: 100%;
+    text-align: center;
+    border-bottom: 1px solid rgba(0, 229, 255, 0.1);
+    padding-bottom: 3px;
+  }
+
+  .selection-title {
+    font-size: 11px;
+  }
+
+  .selection-details {
+    font-size: 10px;
+  }
+
+  .hud-bay-center {
+    width: 100%;
+    gap: 5px;
+  }
+
+  .skills-deck {
+    width: 100%;
+    gap: 4px;
+  }
+
+  .skill-btn {
+    flex: 1;
+    min-width: unset;
+    padding: 4px 4px;
+    gap: 4px;
+    justify-content: center;
+  }
+
+  .skill-icon {
+    font-size: 14px;
+  }
+
+  .skill-title {
+    font-size: 10px;
+  }
+
+  .skill-timer {
+    font-size: 9px;
+  }
+
+  .tactics-strip {
+    width: 100%;
+    justify-content: space-between;
+    gap: 4px;
+  }
+
+  .tactics-strip .btn {
+    padding: 3px 6px;
+    font-size: 10px;
+  }
+
+  .ratio-btn {
+    padding: 3px 6px;
+    font-size: 10px;
+  }
+
+  .hud-bay-right {
+    width: 100%;
+    gap: 4px;
+  }
+
+  .engineering-actions {
+    width: 100%;
+    gap: 4px;
+  }
+
+  .engineering-actions .btn {
+    padding: 4px 6px;
+    font-size: 11px;
+  }
+
+  .build-types-bar {
+    width: 100%;
+    gap: 2px;
+  }
+
+  .build-type-btn {
+    padding: 3px 4px;
+    font-size: 10px;
+  }
+
+  /* Modals on Mobile */
+  .modal-content {
+    width: 95%;
+    max-width: 95%;
+    max-height: 90vh;
+    padding: 14px 14px;
+    border-radius: 10px;
+  }
+
+  .modal-header {
+    font-size: 16px;
+    margin-bottom: 8px;
+    padding-bottom: 6px;
+  }
+
+  .modal-body {
+    font-size: 13px;
+    margin-bottom: 12px;
+  }
+
+  .rule-grid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .stat-grid {
+    gap: 8px;
+  }
+
+  .stat-value {
+    font-size: 18px;
+  }
+
+  .mobile-menu-content {
+    max-width: 320px;
+  }
+
+  .mobile-menu-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 4px 0;
+  }
+
+  .mob-menu-action {
+    width: 100%;
+    padding: 11px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    justify-content: flex-start;
+    border-radius: 6px;
   }
 }
 
