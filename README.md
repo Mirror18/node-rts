@@ -99,5 +99,6 @@ pnpm deploy
 
 ## 在线体验地址
 
-- **腾讯云服务器公网入口**：[http://106.53.170.26/rts/](http://106.53.170.26/rts/)
+- **GitHub Pages 在线试玩（推荐）**：**[https://mirror18.github.io/node-rts/](https://mirror18.github.io/node-rts/)**
+- **腾讯云服务器备用入口**：[http://106.53.170.26/rts/](http://106.53.170.26/rts/)
 
