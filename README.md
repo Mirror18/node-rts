@@ -104,15 +104,11 @@ pnpm build
 
 # 预览编译后的网页
 pnpm preview
-
-# 一键部署到腾讯云服务器
-pnpm deploy
 ```
 
 ---
 
 ## 在线体验地址
 
-- **GitHub Pages 在线试玩（推荐）**：**[https://mirror18.github.io/node-rts/](https://mirror18.github.io/node-rts/)**
-- **腾讯云服务器备用入口**：[http://106.53.170.26/rts/](http://106.53.170.26/rts/)
+- **在线试玩 (GitHub Pages)**：**[https://mirror18.github.io/node-rts/](https://mirror18.github.io/node-rts/)**
 
