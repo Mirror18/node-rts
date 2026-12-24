@@ -1,0 +1,16 @@
+{
+  "name": "node-rts",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "deploy": "pnpm build && tar -czf - -C dist . | ~/tunnels/bin/tunnel ssh citywalk 'tar -xzf - -C /var/www/node-rts'"
+  },
+  "devDependencies": {
+    "typescript": "~7.1.2",
+    "vite": "^8.4.5"
+  }
+}

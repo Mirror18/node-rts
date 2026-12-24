@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Stellar Conquest: Orbital RTS | 星核征服</title>
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game-canvas"></canvas>
+
+      <!-- HUD Layer -->
+      <div class="hud-layer">
+        <!-- Top Bar -->
+        <header class="hud-top-bar">
+          <div class="mission-title-group">
+            <div id="mission-title" class="mission-title">星核征服 (Stellar Conquest)</div>
+            <div id="mission-subtitle" class="mission-subtitle">极简节点攻防 RTS 原型</div>
+          </div>
+
+          <div class="power-gauge-container">
+            <div class="power-gauge-label">星系统治力对比 (蓝色: 己方 | 红色/黄色: 敌方)</div>
+            <div class="power-bar">
+              <div id="power-player" class="power-segment player" style="width: 35%"></div>
+              <div id="power-neutral" class="power-segment neutral" style="width: 30%"></div>
+              <div id="power-ai1" class="power-segment ai1" style="width: 25%"></div>
+              <div id="power-ai2" class="power-segment ai2" style="width: 10%"></div>
+            </div>
+          </div>
+
+          <div class="top-actions">
+            <div id="game-timer" class="btn" style="cursor: default">00:00</div>
+            <button id="pause-btn" class="btn">⏸ 暂停 [Space]</button>
+            <button id="doctrine-btn" class="btn">⚡ 学说: 曲率闪击</button>
+            <button id="mission-btn" class="btn">🪐 关卡选择</button>
+            <button id="rulebook-btn" class="btn">📖 30秒速通</button>
+            <div class="volume-container">
+              <button id="volume-btn" class="btn">🔊 音量</button>
+              <div id="volume-popover" class="volume-popover hidden">
+                <div class="volume-popover-title">音量与音效调控</div>
+                <div class="volume-item">
+                  <div class="volume-item-header">
+                    <span>🎵 背景音乐</span>
+                    <span id="bgm-val">75%</span>
+                  </div>
+                  <input type="range" id="bgm-slider" min="0" max="100" value="75" class="range-slider" />
+                </div>
+                <div class="volume-item">
+                  <div class="volume-item-header">
+                    <span>💥 战斗音效</span>
+                    <span id="sfx-val">80%</span>
+                  </div>
+                  <input type="range" id="sfx-slider" min="0" max="100" value="80" class="range-slider" />
+                </div>
+                <div class="volume-popover-actions">
+                  <button id="mute-toggle-btn" class="btn btn-sm">🔇 一键静音</button>
+                </div>
+              </div>
+            </div>
+            <button id="restart-btn" class="btn">↺ 重新开始</button>
+          </div>
+        </header>
+
+        <!-- Floating Action Forecast Card -->
+        <div id="action-forecast-card" class="action-forecast-card hidden">
+          <div id="forecast-header" class="forecast-header">作战预演 -> 目标星球</div>
+          <div id="forecast-body" class="forecast-body">正在计算攻防兵力...</div>
+        </div>
+
+        <!-- Bottom Bar -->
+        <footer class="hud-bottom-bar">
+          <!-- Left Bay: Planet Intel -->
+          <div class="hud-bay hud-bay-left">
+            <div class="selection-info">
+              <div id="selection-title" class="selection-title">未选中星球</div>
+              <div id="selection-details" class="selection-details">点击己方星球或拉框多选，然后拖拽航线出兵</div>
+            </div>
+          </div>
+
+          <!-- Center Bay: Skills Deck & Tactics -->
+          <div class="hud-bay hud-bay-center">
+            <!-- Commander Skills Deck (Row 1) -->
+            <div class="skills-deck">
+              <button id="skill-overdrive-btn" class="skill-btn ready" data-skill="overdrive">
+                <span class="skill-icon">⚡</span>
+                <div class="skill-text">
+                  <span class="skill-title">量子超频 [Q]</span>
+                  <span id="skill-overdrive-timer" class="skill-timer">就绪</span>
+                </div>
+                <div id="skill-overdrive-cooldown" class="skill-cooldown-bar" style="width: 0%"></div>
+              </button>
+              <button id="skill-ion-btn" class="skill-btn ready" data-skill="ion_strike">
+                <span class="skill-icon">☄️</span>
+                <div class="skill-text">
+                  <span class="skill-title">轨道离子炮 [W]</span>
+                  <span id="skill-ion-timer" class="skill-timer">就绪</span>
+                </div>
+                <div id="skill-ion-cooldown" class="skill-cooldown-bar" style="width: 0%"></div>
+              </button>
+              <button id="skill-emp-btn" class="skill-btn ready" data-skill="emp_blast">
+                <span class="skill-icon">🌐</span>
+                <div class="skill-text">
+                  <span class="skill-title">全域电磁脉冲 [E]</span>
+                  <span id="skill-emp-timer" class="skill-timer">就绪</span>
+                </div>
+                <div id="skill-emp-cooldown" class="skill-cooldown-bar" style="width: 0%"></div>
+              </button>
+            </div>
+
+            <!-- Tactical Ratio & Selection Controls (Row 2) -->
+            <div class="tactics-strip">
+              <div class="ratio-selector">
+                <button class="ratio-btn" data-ratio="0.25">25% [1]</button>
+                <button class="ratio-btn active" data-ratio="0.5">50% [2]</button>
+                <button class="ratio-btn" data-ratio="1.0">100% [3]</button>
+              </div>
+              <button id="select-all-btn" class="btn btn-sm">全选 [A]</button>
+              <button id="clear-select-btn" class="btn btn-sm">取消 [Esc]</button>
+            </div>
+          </div>
+
+          <!-- Right Bay: Genesis Construction & Core Upgrade -->
+          <div class="hud-bay hud-bay-right">
+            <!-- Action Row (Row 1) -->
+            <div class="engineering-actions">
+              <button id="build-sphere-btn" class="btn" title="深空球体创生：在开阔星空建立新球体 [快捷键 B]">🛠️ 建造球体 [B]</button>
+              <button id="upgrade-btn" class="btn btn-warning">升级核心 [U]</button>
+            </div>
+
+            <!-- Sphere Type Selector (Row 2) -->
+            <div id="build-type-selector" class="ratio-selector build-types-bar">
+              <button class="build-type-btn active" data-type="core" title="人工星核 (消耗 20 战机)">🪐星核 20</button>
+              <button class="build-type-btn" data-type="bastion" title="要塞星垒 (消耗 28 战机)">🛡️要塞 28</button>
+              <button class="build-type-btn" data-type="relay" title="折跃信标 (消耗 22 战机)">⚡折跃 22</button>
+              <button class="build-type-btn" data-type="dyson" title="戴森球体 (消耗 38 战机)">☀️戴森 38</button>
+            </div>
+          </div>
+        </footer>
+      </div>
+
+      <!-- Pre-Battle Briefing & Deployment Protocol Modal -->
+      <div id="briefing-modal" class="modal-overlay hidden">
+        <div class="modal-content" style="max-width: 680px">
+          <div style="font-size: 11px; font-weight: bold; color: var(--accent-cyan); letter-spacing: 1px; margin-bottom: 4px">
+            ◈ STARFLEET COMMAND DEPLOYMENT PROTOCOL // 战前战况简报与战略部署
+          </div>
+          <div id="briefing-mission-title" class="modal-header">星际拓荒 (Frontier Orbit)</div>
+          <div class="modal-body" style="margin-bottom: 14px">
+            <div style="background: rgba(0, 229, 255, 0.06); border: 1px solid rgba(0, 229, 255, 0.2); border-radius: 8px; padding: 12px 14px; margin-bottom: 14px">
+              <div style="font-size: 11px; font-weight: bold; color: var(--accent-cyan); margin-bottom: 4px">📡 战区情报与最高战略目标:</div>
+              <div id="briefing-mission-desc" style="font-size: 13px; line-height: 1.5; color: #cfd8dc"></div>
+            </div>
+
+            <div>
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px">
+                <span style="font-size: 13px; font-weight: bold; color: var(--text-primary)">⚡ 抉择本局指挥官战术学说:</span>
+                <span style="font-size: 11px; color: #ffd600; font-weight: bold">⚠️ 单局锁定生效</span>
+              </div>
+              <div id="briefing-doctrine-container" class="rule-grid" style="grid-template-columns: repeat(3, 1fr)">
+                <!-- Injected via TS -->
+              </div>
+            </div>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 16px">
+            <button id="briefing-rulebook-btn" class="btn">📖 查阅指挥手册</button>
+            <button id="briefing-deploy-btn" class="btn active" style="padding: 8px 20px; font-size: 14px">
+              🚀 确立部署，启动跃迁！[Enter]
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 30s Quick Rulebook Modal -->
+      <div id="rulebook-modal" class="modal-overlay hidden">
+        <div class="modal-content">
+          <div class="modal-header">30 秒作战指挥手册</div>
+          <div class="modal-body">
+            <p>《星核征服》是一款极简即时战略游戏。通过多线调度、占领扩张与截击拉扯，征服全星系！</p>
+            <div class="rule-grid">
+              <div class="rule-card">
+                <div class="rule-card-title">① 拖拽出兵 (Drag & Deploy)</div>
+                <div class="rule-card-desc">左键点击己方星球并拖出一条虚线航向目标，松手即可出动战机（支持快捷调配 25%/50%/100% 兵力）。</div>
+              </div>
+              <div class="rule-card">
+                <div class="rule-card-title">② 框选集结 (Box Select)</div>
+                <div class="rule-card-desc">在空白处拖拽矩形框可批量选中多颗己方星球，或按 <strong>A</strong> 键全选，实现多星集火突袭！</div>
+              </div>
+              <div class="rule-card">
+                <div class="rule-card-title">③ 要塞堡垒 (Bastion Node)</div>
+                <div class="rule-card-desc">标有防空炮台的星球自带激光防御，能远程射杀来犯战机并减免 25% 冲击伤害，扼守咽喉要道。</div>
+              </div>
+              <div class="rule-card">
+                <div class="rule-card-title">④ 折跃超光速 (Relay Node)</div>
+                <div class="rule-card-desc">【折跃中继】节点发射的舰队航速提升 <strong>1.85 倍</strong>，是远程奔袭、闪电增援的战略枢纽。</div>
+              </div>
+              <div class="rule-card">
+                <div class="rule-card-title">⑤ 升级扩建 (Upgrade [U])</div>
+                <div class="rule-card-desc">消耗节点驻扎的部分兵力可升级至 Lv.2/Lv.3，大幅提升产能上限与防御规模。</div>
+              </div>
+              <div class="rule-card">
+                <div class="rule-card-title">⑥ 太空截击 (Mid-flight Dogfight)</div>
+                <div class="rule-card-desc">敌我双方机群在深空遭遇时会互相开火消灭！可用小批机群阻断敌方对前线的增援。</div>
+              </div>
+              <div class="rule-card">
+                <div class="rule-card-title">⑦ 指挥官战略技能 (Q/W/E)</div>
+                <div class="rule-card-desc"><strong>Q【量子超频】</strong>单星 3.5x 爆兵并套盾；<strong>W【轨道离子炮】</strong>全图定点轰杀敌军；<strong>E【全域电磁脉冲】</strong>全图冻结敌军 5 秒！</div>
+              </div>
+              <div class="rule-card">
+                <div class="rule-card-title">⑧ 造船厂与黑洞奇点 (Forge & Anomaly)</div>
+                <div class="rule-card-desc">【母舰造船厂】自动打造无畏旗舰领航护航；【引力奇点】可弹弓加速并使指挥官技能冷却提速 75%！</div>
+              </div>
+              <div class="rule-card">
+                <div class="rule-card-title">⑨ 战术暂停与独立音控</div>
+                <div class="rule-card-desc">按<strong>空格键</strong>随时冻结战场时间，深思熟虑后排兵布阵；右上角音量滑块可自由调控 BGM 与音效比例！</div>
+              </div>
+              <div class="rule-card">
+                <div class="rule-card-title">⑩ 单局唯一战术学说 (Doctrine Lock)</div>
+                <div class="rule-card-desc">每场对局<strong>仅允许选择并锁定一种战略学说</strong>（⚡曲率闪电战 / 🛡️重装钢铁要塞 / ☄️天基轨道灭绝），一旦选定全程锁定生效，无法在局内随意横跳切换，极大考验长线构筑！</div>
+              </div>
+              <div class="rule-card">
+                <div class="rule-card-title">⑪ 球体创生建造 (Sphere Construction [B])</div>
+                <div class="rule-card-desc">选中己方星球按 <strong>B</strong> 键进入建造模式，在开阔太空点击即可派遣工程创世编队构建新天体（人工星核 / 要塞星垒 / 折跃信标 / 戴森球体），自由拓展星图航线！</div>
+              </div>
+              <div class="rule-card">
+                <div class="rule-card-title">⑫ 戴森能量巨构 (Dyson Sphere)</div>
+                <div class="rule-card-desc">【戴森球体】具有 3.2x 超高产能，并每 7 秒向全星系辐射金色能量波，为射程内所有己方星球注入兵力增援并为穿行的舰队充电！</div>
+              </div>
+            </div>
+          </div>
+          <div style="text-align: right">
+            <button id="close-rulebook-btn" class="btn active">明确指令，进入战场！</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Starfleet Doctrine Modal -->
+      <div id="doctrine-modal" class="modal-overlay hidden">
+        <div class="modal-content" style="max-width: 620px">
+          <div class="modal-header">星际战术学说协定 (Doctrine Protocol)</div>
+          <div class="modal-body">
+            <p id="doctrine-modal-hint" style="color: #ffd600; font-size: 13px; margin-bottom: 14px; line-height: 1.5">
+              ⚠️ <strong>单局锁定规则</strong>：每场战斗<strong>仅可确立一种核心学说</strong>。一旦在对局中选定将<strong>全程锁定生效无法更替</strong>！如需体验其他学说请重新开始关卡。
+            </p>
+            <div id="doctrine-cards-container" class="rule-grid"></div>
+          </div>
+          <div style="text-align: right">
+            <button id="close-doctrine-btn" class="btn">关闭</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mission Selector Modal -->
+      <div id="mission-modal" class="modal-overlay hidden">
+        <div class="modal-content">
+          <div class="modal-header">星际作战战役目录</div>
+          <div class="modal-body">
+            <div id="mission-items-container" class="mission-list"></div>
+          </div>
+          <div style="text-align: right">
+            <button id="close-mission-btn" class="btn">取消</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Game Over Modal -->
+      <div id="game-end-modal" class="modal-overlay hidden">
+        <div class="modal-content" style="text-align: center">
+          <div id="end-title" class="modal-header" style="justify-content: center">星系全域征服 (VICTORY)</div>
+          <div id="end-desc" class="modal-body">战斗总结与战果评估</div>
+          <div id="end-stats" class="stat-grid"></div>
+          <div style="display: flex; justify-content: center; gap: 12px; margin-top: 16px">
+            <button id="end-restart-btn" class="btn">↺ 重新挑战</button>
+            <button id="end-next-btn" class="btn active">进入下一星区 ➔</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>
